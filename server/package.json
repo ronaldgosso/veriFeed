@@ -1,0 +1,23 @@
+{
+  "name": "verifeed-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/vitest run 2>/dev/null || node node_modules/.bin/vitest run",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.1",
+    "node-fetch": "^3.3.2",
+    "rss-parser": "^3.13.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "vitest": "^2.1.8"
+  }
+}
