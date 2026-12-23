@@ -1,0 +1,18 @@
+{
+  "name": "verifeed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VeriFeed — real-time news validation with Gemini + Tavily grounding, deployed on Vercel",
+  "scripts": {
+    "client:install": "cd client && npm install",
+    "client:build": "cd client && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "rss-parser": "^3.13.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

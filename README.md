@@ -1,23 +1,22 @@
 # VeriFeed
 
-Zero-cost React web application that lists real-time news from direct RSS feeds and validates clicked headlines using Gemini API (Google Search grounding) assisted by Jina AI Grounding (g.jina.ai) for cross-checking, deployed behind Nginx.
+Zero-cost React web application that lists real-time news from direct RSS feeds and validates clicked headlines using Gemini API (Google Search grounding) assisted by Tavily AI search (tavily.com) for cross-checking, deployed on Vercel.
 
 ## Architecture
 
 - `client/` — React (Vite + TypeScript), Tailwind CSS, IndexedDB TTL cache (`idb-keyval`).
-- `server/` — Node/Express proxy. Never exposes API keys to the browser.
-- `docker/` — production Nginx config serving the SPA and proxying `/api/` to the API.
-- `Dockerfile` (multi-stage) + `docker-compose.yml` — single-host zero-cost deployment.
+- `api/` — Vercel serverless functions (health, RSS feeds/source, AI validate). Never exposes API keys to the browser.
+- `vercel.json` — Vercel routing: SPA fallback + `/api/` proxy to serverless functions.
 
 ## Git branches (each cut from `main`, commit cleanly)
 
 | Branch | Feature |
 |--------|---------|
 | `feat/app-shell-cache` | Vite + TS scaffold, Tailwind, IndexedDB TTL cache, `.env.example` |
-| `feat/rss-feed-ingest` | Express proxy, RSS parser/normalizer, caching, client RSS helpers |
-| `feat/ai-grounding-engine` | Gemini + Jina server routes, dedup, rate-limit, graceful degradation |
+| `feat/rss-feed-ingest` | RSS parser/normalizer, caching, client RSS helpers, API routes |
+| `feat/ai-grounding-engine` | Gemini + Tavily server routes, dedup, rate-limit, graceful degradation |
 | `feat/verdict-ui-citations` | Responsive UI: feed list, search/filter, drawer, verdict badge, citations, suggestions, cached indicators |
-| `feat/nginx-deploy-config` | Multi-stage Dockerfile, `nginx.conf`, `docker-compose.yml` |
+| `feat/nginx-deploy-config` | Vercel deployment config (`vercel.json`, serverless functions, root `package.json`) |
 
 Each feature branch is cumulative (includes prior features) so every PR is independently reviewable and mergeable into `main`.
 
@@ -35,52 +34,68 @@ npm run build                # tsc + vite build
 npm run preview              # preview production build
 ```
 
-### 2. Server (API proxy)
+### 2. Local server (Express, for local dev only — Vercel uses `api/`)
 ```sh
 cd server
-cp .env.example .env         # fill GEMINI_API_KEY / JINA_API_KEY (server-side only)
+cp .env.example .env         # fill GEMINI_API_KEY / TAVILY_API_KEY (server-side only)
 npm install
 npm start                    # http://localhost:4000
 npm test                     # vitest (RSS parsing, verdict normalization)
 ```
 
-### 3. Docker (single-host zero-cost deployment)
+## Vercel deployment (zero-cost, no VPS)
+
+### 1. Push to GitHub
 ```sh
-cp server/.env.example server/.env   # fill API keys
-docker compose up --build
-# web: http://localhost (nginx SPA + /api proxy)
-# api: http://localhost:4000
-docker compose down
+git add -A
+git commit -m "Prepare Vercel deployment with Tavily grounding"
+git push origin develop
 ```
 
-## Nginx verification commands
+### 2. Import in Vercel
+- Go to https://vercel.com/dashboard → Add New → Project
+- Import the `ronaldgosso/veriFeed` repository
+- Framework preset: **Other**
+- Build command: `cd client && npm install && npm run build`
+- Output directory: `client/dist`
+- Install Command: `npm install` (root `package.json` installs `rss-parser` for serverless functions)
+- Click **Deploy**
 
+### 3. Set environment variables
+In the Vercel dashboard → Project Settings → Environment Variables, add (Production):
+
+| Variable | Value |
+|----------|-------|
+| `VITE_API_BASE_URL` | `/api` |
+| `GEMINI_API_KEY` | Get free key at https://makersuite.google.com/app/apikey |
+| `GEMINI_MODEL` | `gemini-1.5-flash-latest` |
+| `TAVILY_API_KEY` | Get free key at https://tavily.com/ |
+
+These are server-side only — never exposed to the React bundle.
+
+### 4. Verify deployment
 ```sh
-# 1. Config test
-docker compose exec web nginx -t
-
-# 2. SPA routing falls back to index.html
-curl -I http://localhost/any-route
-# expect HTTP/1.1 200 and Content-Type: text/html
-
-# 3. /api proxied to backend
-curl http://localhost/api/health
+# Health check
+curl https://your-project.vercel.app/api/health
 # expect {"status":"ok","service":"verifeed-server"}
 
-# 4. Static assets cached 1 year, immutable
-curl -I http://localhost/assets/index-*.js
-# expect Cache-Control: public, immutable; Expires 1 year
+# RSS feeds
+curl https://your-project.vercel.app/api/rss/feeds | head -c 300
 
-# 5. Direct nginx config test (outside compose)
-nginx -t -c /etc/nginx/conf.d/default.conf
+# SPA fallback (client-side routing)
+curl -I https://your-project.vercel.app/any-route
+# expect HTTP/1.1 200 + Content-Type: text/html
 ```
+
+Open `https://your-project.vercel.app` — load feeds, click **Validate**, confirm verdict drawer shows provider, confidence, citations, and Tavily search suggestions.
 
 ## Quality gates
 
-- Zero paid cloud dependencies; runs locally or on a single free/low-cost VPS with Nginx.
+- Zero paid cloud dependencies; runs on Vercel Hobby (free) tier.
 - No secrets committed: `.env` is gitignored; only `.env.example` is tracked.
+- API keys (`GEMINI_API_KEY`, `TAVILY_API_KEY`) set in Vercel dashboard only.
 - Input validation on all endpoints; malformed RSS and partial AI JSON handled safely.
-- Strict request deduplication + rate-limit handling; graceful degradation when a key is missing or rate-limited.
+- Graceful degradation when Gemini or Tavily keys are missing or rate-limited.
 - Unit tests for RSS parsing, cache TTL, and verdict normalization.
 - `npm run lint`, `tsc --noEmit`, and `npm test` must pass before merging any branch.
 
@@ -94,4 +109,4 @@ nginx -t -c /etc/nginx/conf.d/default.conf
 - [ ] Input validation + graceful degradation for missing/rate-limited keys
 - [ ] Commit message follows repo style (`feat(scope): description`)
 - [ ] PR description summarizes changes, links branch, notes dependencies on prior branches
-- [ ] Nginx verification commands pass (for `feat/nginx-deploy-config`)
+- [ ] Vercel deployment verification commands pass
