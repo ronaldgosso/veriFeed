@@ -31,38 +31,42 @@ function normalizeDate(date: string | undefined): string {
 }
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
-  try {
-    const results = await Promise.all(
-      DEFAULT_FEEDS.map(async (feed) => {
-        const feedData = await parser.parseURL(feed.url);
-        const articles = (feedData.items ?? []).map((item) => ({
-          id: makeId(item.link || '', item.title || ''),
-          title: (item.title || '').trim() || 'Untitled',
-          link: (item.link || '').trim(),
-          pubDate: normalizeDate(item.isoDate || item.pubDate),
-          source: feed.title,
-          sourceUrl: feed.url,
-        }));
-        return {
-          feedId: feed.id,
-          feedTitle: feed.title,
-          sourceUrl: feed.url,
-          count: articles.length,
-          articles,
-          fetchedAt: new Date().toISOString(),
-        };
-      }),
-    );
+  const settled = await Promise.allSettled(
+    DEFAULT_FEEDS.map(async (feed) => {
+      const feedData = await parser.parseURL(feed.url);
+      const articles = (feedData.items ?? []).map((item) => ({
+        id: makeId(item.link || '', item.title || ''),
+        title: (item.title || '').trim() || 'Untitled',
+        link: (item.link || '').trim(),
+        pubDate: normalizeDate(item.isoDate || item.pubDate),
+        source: feed.title,
+        sourceUrl: feed.url,
+      }));
+      return {
+        feedId: feed.id,
+        feedTitle: feed.title,
+        sourceUrl: feed.url,
+        count: articles.length,
+        articles,
+        fetchedAt: new Date().toISOString(),
+      };
+    }),
+  );
 
-    const flatArticles = results.flatMap((r) => r.articles);
-    const sources = results.map((r) => ({
-      id: r.feedId,
-      title: r.feedTitle,
-      count: r.count,
-    }));
+  const results = settled
+    .filter((s): s is PromiseFulfilledResult<{ feedId: string; feedTitle: string; sourceUrl: string; count: number; articles: Array<{ id: string; title: string; link: string; pubDate: string; source: string; sourceUrl: string }>; fetchedAt: string }> => s.status === 'fulfilled')
+    .map((s) => s.value);
 
-    res.status(200).json({ articles: flatArticles, count: flatArticles.length, sources });
-  } catch (err) {
-    res.status(500).json({ error: String(err.message ?? err) });
-  }
+  const errors = settled
+    .filter((s): s is PromiseRejectedResult => s.status === 'rejected')
+    .map((s) => String(s.reason?.message ?? s.reason));
+
+  const flatArticles = results.flatMap((r) => r.articles);
+  const sources = results.map((r) => ({
+    id: r.feedId,
+    title: r.feedTitle,
+    count: r.count,
+  }));
+
+  res.status(200).json({ articles: flatArticles, count: flatArticles.length, sources, errors });
 }
