@@ -10,6 +10,7 @@
     { "src": "/api/rss/feeds", "dest": "/api/rss/feeds.ts" },
     { "src": "/api/rss/source", "dest": "/api/rss/source.ts" },
     { "src": "/api/ai/validate", "dest": "/api/ai/validate.ts", "methods": ["POST", "OPTIONS"] },
+    { "src": "/", "dest": "/client/dist/index.html" },
     { "src": "/assets/(.*)", "dest": "/client/dist/assets/$1" },
     { "src": "/(.*)", "dest": "/client/dist/index.html" }
   ]
