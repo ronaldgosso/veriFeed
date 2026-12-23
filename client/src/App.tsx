@@ -35,7 +35,7 @@ export function App() {
       <main className="max-w-6xl mx-auto px-4 py-8 md:px-6 lg:px-8">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl mb-2">Real-time news validation</h1>
         <p className="text-muted-foreground mb-6">
-          Headlines are fetched directly from configured RSS feeds. AI validation is added in the next branch.
+          Headlines are fetched directly from configured RSS feeds. AI validation runs server-side in this branch.
         </p>
 
         <div className="flex items-center gap-2 mb-4">
