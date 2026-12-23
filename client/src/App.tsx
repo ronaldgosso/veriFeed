@@ -1,8 +1,23 @@
-import { validationCache } from '@/lib/cache';
+import { useState } from 'react';
+import type { Article } from '@/types';
+import { api } from '@/lib/api';
 
 export function App() {
-  const clearCache = async () => {
-    await validationCache.clear();
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = (await api.rssFeeds()) as { articles?: unknown[] };
+      setArticles((data.articles ?? []) as Article[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load feeds');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -20,21 +35,45 @@ export function App() {
       <main className="max-w-6xl mx-auto px-4 py-8 md:px-6 lg:px-8">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl mb-2">Real-time news validation</h1>
         <p className="text-muted-foreground mb-6">
-          Lists real-time headlines from direct RSS feeds and validates clicked items against AI grounding sources.
-          Previously validated headlines are cached locally (IndexedDB + TTL) so they never re-spend API quota.
+          Headlines are fetched directly from configured RSS feeds. AI validation is added in the next branch.
         </p>
 
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h2 className="font-semibold mb-3">Feed list (coming in feat/rss-feed-ingest)</h2>
-          <p className="text-sm text-muted-foreground">
-            Direct RSS feed ingestion and the validation UI are implemented in the next feature branches.
-          </p>
+        <div className="flex items-center gap-2 mb-4">
           <button
-            onClick={clearCache}
-            className="mt-4 text-xs underline underline-offset-4 hover:text-destructive text-muted-foreground"
+            onClick={load}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-md border border-input bg-secondary px-4 py-2 text-sm font-medium hover:accent hover:accent-foreground disabled:opacity-50 disabled:pointer-events-none"
           >
-            Clear validation cache
+            {loading ? 'Loading…' : 'Load RSS feeds'}
           </button>
+        </div>
+
+        {error && (
+          <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-destructive text-sm mb-4">
+            {error}
+          </div>
+        )}
+
+        <div className="grid gap-3">
+          {articles.length === 0 && !loading && !error ? (
+            <p className="text-muted-foreground text-sm">No articles loaded. Click \"Load RSS feeds\".</p>
+          ) : (
+            articles.map((article) => (
+              <div key={article.id} className="rounded-lg border border-border bg-card p-4">
+                <a
+                  href={article.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary font-medium hover:underline line-clamp-1 block"
+                >
+                  {article.title}
+                </a>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {article.source} · {new Date(article.pubDate).toLocaleDateString()}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </main>
     </div>
