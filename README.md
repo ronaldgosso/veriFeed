@@ -1,5 +1,10 @@
 # VeriFeed
 
+**Student Name:** Ronald Gosso  
+**Registration Number:** 25050513176  
+**Year:** 7-2  
+**Programme:** Higher Diploma in Computer Science  
+
 Zero-cost React web application that lists real-time news from direct RSS feeds and validates clicked headlines using Gemini API (Google Search grounding) assisted by Tavily AI search (tavily.com) for cross-checking, deployed on Vercel.
 
 ## Architecture
