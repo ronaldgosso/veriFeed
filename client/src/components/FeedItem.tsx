@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ExternalLink, Sparkles, Eye, Clock } from 'lucide-react';
+import { ExternalLink, ShieldCheck, Eye, Clock } from 'lucide-react';
 import type { Article, ValidationResult } from '@/types';
 import { VerdictBadge } from './VerdictBadge';
 import { CachedIndicator } from './CachedIndicator';
@@ -94,7 +94,7 @@ export function FeedItem({ article, index, cachedResult, onValidate }: FeedItemP
               </>
             ) : (
               <>
-                <Sparkles size={14} aria-hidden="true" />
+                <ShieldCheck size={14} aria-hidden="true" />
                 <span>Validate</span>
               </>
             )}

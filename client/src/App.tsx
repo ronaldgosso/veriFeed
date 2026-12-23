@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
-import { ShieldCheck, Sun, Moon, Rss, Sparkles, Database, SearchCheck } from 'lucide-react';
+import { ShieldCheck, Sun, Moon, Rss, Database, SearchCheck } from 'lucide-react';
 import { FeedList } from '@/components/FeedList';
 
 export function App() {
@@ -40,24 +40,17 @@ export function App() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-bold tracking-tight text-base">VeriFeed</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                    </span>
+                  <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-[10px] font-mono font-medium text-secondary-foreground">
                     LIVE RSS
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground hidden sm:block">
-                  Real-time AI Grounding &amp; Citation Engine
+                  Real-time RSS Feed &amp; Citation Verification
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-mono text-muted-foreground">
-                Gemini + Tavily
-              </span>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
@@ -82,15 +75,11 @@ export function App() {
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 className="space-y-3"
               >
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                  <Sparkles size={13} aria-hidden="true" />
-                  <span>Zero-cost AI fact-checking</span>
-                </div>
                 <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
                   Verify breaking headlines in real time.
                 </h1>
                 <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
-                  Aggregates live headlines from direct RSS feeds and validates any story using Google Search grounding
+                  Aggregates live headlines from direct RSS feeds and validates any story against live web sources
                   and cross-check citations. Results are cached locally for 24 hours.
                 </p>
               </motion.section>
@@ -129,10 +118,10 @@ export function App() {
                       <SearchCheck size={15} aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-foreground">2. AI Grounding &amp; Citations</p>
+                      <p className="text-xs font-semibold text-foreground">2. Source Grounding &amp; Citations</p>
                       <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                        Click <span className="font-medium text-foreground">Validate</span> to verify claims via Gemini
-                        Search grounding and Tavily cross-checking.
+                        Click <span className="font-medium text-foreground">Validate</span> to cross-check claims
+                        against live web sources and citations.
                       </p>
                     </div>
                   </li>

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { X, ExternalLink, Sparkles, RefreshCw, AlertCircle, Cpu } from 'lucide-react';
+import { X, ExternalLink, ShieldCheck, RefreshCw, AlertCircle, Cpu, Search } from 'lucide-react';
 import type { Article, ValidationResult } from '@/types';
 import { VerdictBadge } from './VerdictBadge';
 import { Citations } from './Citations';
@@ -98,11 +98,11 @@ export function VerdictDrawer({ article, result, loading, error, onClose, onRetr
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/80 bg-card/90 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <Sparkles size={16} aria-hidden="true" />
+              <ShieldCheck size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-semibold text-foreground">AI Verification Report</h2>
-              <p className="text-[11px] text-muted-foreground">Gemini Grounding + Cross-Check</p>
+              <h2 className="text-sm font-semibold text-foreground">Verification Report</h2>
+              <p className="text-[11px] text-muted-foreground">Source Grounding &amp; Cross-Check</p>
             </div>
           </div>
           <button
@@ -145,7 +145,7 @@ export function VerdictDrawer({ article, result, loading, error, onClose, onRetr
                   className="absolute inset-0 rounded-full bg-primary/25"
                 />
                 <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary border border-primary/30">
-                  <Sparkles size={22} className="animate-pulse" aria-hidden="true" />
+                  <Search size={20} aria-hidden="true" />
                 </span>
               </div>
               <div className="space-y-1">
@@ -215,7 +215,7 @@ export function VerdictDrawer({ article, result, loading, error, onClose, onRetr
                         type="button"
                         onClick={() => onRetry(true)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                        title="Bypass local cache and re-run AI grounding"
+                        title="Bypass local cache and re-run verification"
                       >
                         <RefreshCw size={12} />
                         <span>Re-verify</span>
