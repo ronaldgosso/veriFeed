@@ -19,5 +19,7 @@ async function request(input: string, init?: RequestInit): Promise<unknown> {
 export const api = {
   rssFeeds: () => request('/rss/feeds'),
   rssSource: (source: string) => request(`/rss/source?source=${encodeURIComponent(source)}`),
+  validate: (body: { articleId: string; title: string; link: string }) =>
+    request('/ai/validate', { method: 'POST', body: JSON.stringify(body) }),
   health: () => request('/health'),
 };

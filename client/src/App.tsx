@@ -1,25 +1,6 @@
-import { useState } from 'react';
-import type { Article } from '@/types';
-import { api } from '@/lib/api';
+import { FeedList } from '@/components/FeedList';
 
 export function App() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = (await api.rssFeeds()) as { articles?: unknown[] };
-      setArticles((data.articles ?? []) as Article[]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load feeds');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-blur]:bg-background/80">
@@ -33,47 +14,27 @@ export function App() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8 md:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl mb-2">Real-time news validation</h1>
-        <p className="text-muted-foreground mb-6">
-          Headlines are fetched directly from configured RSS feeds. AI validation runs server-side in this branch.
-        </p>
-
-        <div className="flex items-center gap-2 mb-4">
-          <button
-            onClick={load}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md border border-input bg-secondary px-4 py-2 text-sm font-medium hover:accent hover:accent-foreground disabled:opacity-50 disabled:pointer-events-none"
-          >
-            {loading ? 'Loading…' : 'Load RSS feeds'}
-          </button>
-        </div>
-
-        {error && (
-          <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-destructive text-sm mb-4">
-            {error}
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl mb-2">Real-time news validation</h1>
+            <p className="text-muted-foreground mb-6">
+              Lists real-time headlines from direct RSS feeds and validates clicked items against AI grounding sources
+              (Gemini with Google Search grounding, Jina AI cross-check). Previously validated headlines are cached
+              locally with TTL so they never re-spend API quota.
+            </p>
+            <FeedList />
           </div>
-        )}
-
-        <div className="grid gap-3">
-          {articles.length === 0 && !loading && !error ? (
-            <p className="text-muted-foreground text-sm">No articles loaded. Click \"Load RSS feeds\".</p>
-          ) : (
-            articles.map((article) => (
-              <div key={article.id} className="rounded-lg border border-border bg-card p-4">
-                <a
-                  href={article.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary font-medium hover:underline line-clamp-1 block"
-                >
-                  {article.title}
-                </a>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {article.source} · {new Date(article.pubDate).toLocaleDateString()}
-                </div>
-              </div>
-            ))
-          )}
+          <aside className="w-full lg:w-72 flex-shrink-0 space-y-3">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <h3 className="font-semibold mb-2">How it works</h3>
+              <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+                <li>Headlines are fetched directly from configured RSS feeds.</li>
+                <li>Click <b>Validate</b> to check a headline via Gemini (Google Search grounding).</li>
+                <li>Enable <i>Deep Cross-Check</i> for Jina AI verification when confidence is low.</li>
+                <li>Results are cached locally (24h TTL) — zero repeated API cost.</li>
+              </ul>
+            </div>
+          </aside>
         </div>
       </main>
     </div>

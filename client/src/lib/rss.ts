@@ -14,3 +14,15 @@ export const rssClient = {
     return res.json();
   },
 };
+
+export const validateClient = {
+  validate: async (body: { articleId: string; title: string; link: string }): Promise<unknown> => {
+    const res = await fetch(`${API_BASE}/ai/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`Validation failed (${res.status})`);
+    return res.json();
+  },
+};
